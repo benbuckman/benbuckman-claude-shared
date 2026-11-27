@@ -38,3 +38,6 @@ referenced rather than imported, and cost nothing until opened.
 - tmux and cmux — driving panes, reading and messaging sibling Claude Code
   sessions:
   `./claude--working-with-tmux.md`
+- Claude artifacts — building and publishing pages with the `Artifact` tool,
+  including tables:
+  `./claude--working-with-artifacts.md`

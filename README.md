@@ -18,6 +18,7 @@ Everything here is deliberately **free of employer, project, and machine specifi
 | `claude--working-with-code.md` | on demand |
 | `claude--working-with-git.md` | on demand |
 | `claude--working-with-tmux.md` | on demand |
+| `claude--working-with-artifacts.md` | on demand |
 | `scripts/cmux-snapshot.sh` | not loaded; run by hand, as `claude--working-with-tmux.md` describes |
 | `scripts/tmux-open-fork-pane` | by a `SessionStart` hook you add; its header has the hook. Opens a `/fork` session in a pane beside the one that ran it, in tmux or cmux. |
 | `skills/` | per Claude Code's skill discovery, once installed. See "Skills" below. |
