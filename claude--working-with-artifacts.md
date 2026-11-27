@@ -13,7 +13,7 @@ Rules for pages published with the `Artifact` tool.
 - **Give the header cells the page's background,** so that rows don't show through them. Draw the line under them with an inset `box-shadow`, because a collapsed table border doesn't move with a sticky cell.
 - **Make only the column headers sticky.** Group or section rows inside the table body scroll normally.
 - **Check it before publishing.** At a desktop width and at a phone width, scroll partway into each table. Its header row should stay at the top, and the page shouldn't scroll sideways.
-- **Tested in headless Chrome only,** as of 2026-11-27. Not yet confirmed inside the claude.ai artifact viewer.
+- **Confirmed on 2026-11-27,** in the claude.ai artifact viewer, and in headless Chrome at widths from 400 to 1,440 pixels.
 
 A starting point, for a table inside `<div class="table-wrap">`:
 
