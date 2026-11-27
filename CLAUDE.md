@@ -25,6 +25,7 @@ A claude--about-me.md lived here briefly and was removed for this reason.
 
 @./claude--workflow-preferences.md
 @./claude--voice.md
+@./claude--working-with-artifacts.md
 
 ## Read when relevant
 
@@ -38,6 +39,3 @@ referenced rather than imported, and cost nothing until opened.
 - tmux and cmux — driving panes, reading and messaging sibling Claude Code
   sessions:
   `./claude--working-with-tmux.md`
-- Claude artifacts — building and publishing pages with the `Artifact` tool,
-  including tables:
-  `./claude--working-with-artifacts.md`
