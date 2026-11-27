@@ -16,8 +16,8 @@ import sys
 import unittest
 from pathlib import Path
 
-CHECKED_VERSION = "2.1.322"
-CHECKED_DATE = "2026-11-10"
+CHECKED_VERSION = "2.1.332"
+CHECKED_DATE = "2026-11-27"
 
 HERE = Path(__file__).resolve().parent
 SCRIPT = HERE.parent / "scripts" / "claude-to-md.py"
