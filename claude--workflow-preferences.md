@@ -18,6 +18,10 @@ this file, not here.
   - **Don't reuse a number for a different question,** even after the first one is answered.
   - **When you re-surface a question I haven't answered, keep its original code.** If its wording or recommendation changes, keep the code and say what changed.
   - **When I answer by code, act on it and list it as answered, by that code.**
+  - **"AYR" means "As You Recommend": do what you recommend.** "Q12: AYR" takes the option you marked as recommended for Q12. A bare "AYR" answers the question or questions you just asked, each with its recommendation.
+    - **It also covers a choice you haven't recommended on yet:** work out your recommendation, say it in one line with its reason, and follow it. Use the `advisor` tool first, when the session has it and the choice isn't obvious.
+    - **Ask instead only** when you can't tell which questions "AYR" answers.
+  - **"rec" means "recommendation",** as in "what's your rec?".
 - **Time estimates**: split into agent-implementation time (usually minutes for code I write) and human/CI wall-clock time (PR review, CI runs, deploys, etc.). Do not quote human-engineer-hours/days as if a human were hand-coding the work — that anchors on the wrong unit. Be specific about which steps are Claude-bound vs human/CI-bound.
 - Always show command outputs when running diagnostic commands.
 - Proactively suggest relevant documentation or resources when helpful.
