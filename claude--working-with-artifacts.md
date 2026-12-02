@@ -41,7 +41,8 @@ Every artifact published for me ends with a small footer: "Created by <author> a
 - **Give the header cells the page's background,** so that rows don't show through them. Draw the line under them with an inset `box-shadow`, because a collapsed table border doesn't move with a sticky cell.
 - **Make only the column headers sticky.** Group or section rows inside the table body scroll normally.
 - **Check the sticky header by hand too:** at a desktop width and at a phone width, scroll partway into each table. Its header row should stay at the top.
-- **Confirmed on 2026-11-27,** in the claude.ai artifact viewer, and in headless Chrome at widths from 400 to 1,440 pixels.
+- **Sticky headers were confirmed on 2026-11-27,** in the claude.ai artifact viewer, and in headless Chrome at widths from 400 to 1,440 pixels.
+- **One switch width for both rules was tested on 2026-12-02,** in headless Chrome only, on a page with two wide tables. At 900 pixels and wider nothing scrolled sideways. At 400 pixels the tables scrolled inside their boxes, and the page didn't.
 
 A starting point, for a table inside `<div class="table-wrap">`:
 
