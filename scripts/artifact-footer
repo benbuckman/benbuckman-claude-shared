@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""Stamp a Claude artifact's HTML page with a footer that says who made it and when.
+
+The footer names the author and two times. It names no email address and no
+computer. claude--working-with-artifacts.md says when to run it.
+"""
+import argparse
+import datetime
+import html
+import json
+import os
+import pathlib
+import re
+import subprocess
+import sys
+
+USAGE = """\
+Usage: artifact-footer [options] <page.html>
+       artifact-footer --line [options]
+
+Adds or updates the footer at the bottom of an artifact's HTML page:
+
+  Created by <author> at <time>, last updated <time>
+
+Run it on the page's file right before every publish. The first run writes the
+"created" part. Later runs keep it and only move "last updated" to now. The
+created values are also kept in data attributes on the footer, so they survive
+a later run.
+
+Options:
+  --live <file>        A saved copy of the live page, from an Artifact read.
+                       When <page.html> has no footer yet, the created values
+                       are taken from this file's footer.
+  --new                The page is going to a new link. Ignore any created
+                       values already in the file, and start again from now.
+  --created "<time>"   Set the created time, as "YYYY-MM-DD HH:MM UTC".
+  --author "<name>"    Set the author's name.
+  --line               Change no file. Print the footer's text, for an
+                       artifact made from a type, whose page is fixed.
+  -h, --help           Print this help.
+
+The author is the global git user.name, or else the signed-in Claude account's
+name in ~/.claude.json.
+"""
+
+FOOTER = re.compile(r'[ \t]*<footer id="artifact-provenance"[^>]*>.*?</footer>\n?', re.S)
+STYLE = (
+    "margin:2rem auto 1rem;padding:0 16px;font-size:12px;line-height:1.5;"
+    "text-align:center;color:inherit;opacity:.6"
+)
+TIME = re.compile(r"\d{4}-\d\d-\d\d \d\d:\d\d UTC")
+
+
+def git_name():
+    try:
+        out = subprocess.run(
+            ["git", "config", "--global", "user.name"], capture_output=True, text=True, check=False
+        )
+    except OSError:
+        return None
+    return out.stdout.strip() or None
+
+
+def account_name():
+    config_dir = os.environ.get("CLAUDE_CONFIG_DIR")
+    record = pathlib.Path(config_dir) / ".claude.json" if config_dir else pathlib.Path.home() / ".claude.json"
+    try:
+        signed_in = json.loads(record.read_text()).get("oauthAccount") or {}
+    except (OSError, ValueError):
+        return None
+    return signed_in.get("fullName") or signed_in.get("displayName")
+
+
+def created_values(text):
+    """The created values recorded in a page's footer, or {} when it has none."""
+    match = FOOTER.search(text)
+    if not match:
+        return {}
+    attrs = dict(re.findall(r'data-([a-z-]+)="([^"]*)"', match.group(0)))
+    return {key: html.unescape(value) for key, value in attrs.items() if key.startswith("created")}
+
+
+def main():
+    if any(arg in ("-h", "--help") for arg in sys.argv[1:]):
+        print(USAGE, end="")
+        return 0
+    parser = argparse.ArgumentParser(add_help=False, usage=USAGE)
+    parser.add_argument("page", nargs="?")
+    parser.add_argument("--live")
+    parser.add_argument("--new", action="store_true")
+    parser.add_argument("--created")
+    parser.add_argument("--author")
+    parser.add_argument("--line", action="store_true")
+    args = parser.parse_args()
+    if bool(args.page) == args.line:
+        print(USAGE, end="", file=sys.stderr)
+        return 2
+
+    now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+
+    text = ""
+    created = {}
+    page = None
+    if args.page:
+        page = pathlib.Path(args.page)
+        if page.suffix.lower() not in (".html", ".htm"):
+            print(f"artifact-footer: {page} is not an HTML page", file=sys.stderr)
+            return 2
+        text = page.read_text()
+        if not args.new:
+            created = created_values(text)
+            if not created and args.live:
+                created = created_values(pathlib.Path(args.live).read_text())
+
+    created_at = args.created or created.get("created") or now
+    if not TIME.fullmatch(created_at):
+        print('artifact-footer: the created time must look like "2026-11-13 16:05 UTC"', file=sys.stderr)
+        return 2
+    author = args.author or created.get("created-name") or git_name() or account_name()
+    if not author:
+        print("artifact-footer: no git user.name and no signed-in account, so pass --author", file=sys.stderr)
+        return 1
+
+    line = f"Created by {author} at {created_at}, last updated {now}"
+    if args.line:
+        print(line)
+        return 0
+
+    attrs = {"created": created_at, "created-name": author, "updated": now}
+    data = " ".join(f'data-{key}="{html.escape(value)}"' for key, value in attrs.items())
+    footer = f'<footer id="artifact-provenance" {data} style="{STYLE}">{html.escape(line)}</footer>\n'
+
+    if FOOTER.search(text):
+        text = FOOTER.sub(lambda _match: footer, text, count=1)
+    elif "</body>" in text:
+        head, _sep, tail = text.rpartition("</body>")
+        text = head + footer + "</body>" + tail
+    else:
+        text = text.rstrip("\n") + "\n" + footer
+    page.write_text(text)
+    print(line)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

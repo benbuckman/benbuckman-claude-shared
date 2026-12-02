@@ -20,6 +20,8 @@ Everything here is deliberately **free of employer, project, and machine specifi
 | [`claude--working-with-tmux.md`](claude--working-with-tmux.md) | on demand |
 | [`claude--working-with-artifacts.md`](claude--working-with-artifacts.md) | always, because a session building an artifact may not think to open it |
 | [`scripts/cmux-snapshot.sh`](scripts/cmux-snapshot.sh) | not loaded; run by hand, as `claude--working-with-tmux.md` describes |
+| [`scripts/artifact-footer`](scripts/artifact-footer) | not loaded; run before every artifact publish, as `claude--working-with-artifacts.md` describes. Python 3, no packages. |
+| [`scripts/artifact-table-check`](scripts/artifact-table-check) | not loaded; run before publishing a page with a table, as `claude--working-with-artifacts.md` describes. Needs Node, Google Chrome, and `playwright-core` in `~/.local/share/artifact-table-check/`. It prints the install command when that's missing. |
 | [`scripts/tmux-open-fork-pane`](scripts/tmux-open-fork-pane) | by a `SessionStart` hook you add; its header has the hook. Opens a `/fork` session in a pane beside the one that ran it, in tmux or cmux. |
 | [`skills/`](skills) | per Claude Code's skill discovery, once installed. See "Skills" below. |
 
@@ -44,7 +46,7 @@ Imports inside this repo are relative, and Claude Code resolves a relative impor
 Two limits worth knowing:
 
 - **Imports nest four deep at most.** The manifest is one hop from your file and its imports are two, leaving room for one more level in your own config.
-- **Target under 200 lines per file.** Adherence drops as files grow. The always-loaded set here is about 200 lines including the manifest.
+- **Target under 200 lines per file.** Adherence drops as files grow. The always-loaded set here is about 225 lines including the manifest.
 
 Prefer `~/.claude/CLAUDE.md` over `~/CLAUDE.md` in your home directory. The former is a documented user-scope location whose imports load without an approval prompt, regardless of your working directory. The latter is picked up only because Claude Code walks up the directory tree, which makes it conditional on where you started.
 

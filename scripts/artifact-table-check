@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# Check an artifact page's tables for horizontal overflow in headless Chromium, before publishing.
+#
+# For each width it prints how many pixels the page and each table scroll sideways (0 means the table
+# fits), and at the widest width it saves a screenshot of each table, to look at the column layout.
+# Tables wider than a phone screen may scroll inside their own box at 400px; at desktop widths every
+# number should be 0.
+#
+# Usage: artifact-table-check [--widths 1440,1100,900,400] [--out <dir>] <page.html>
+set -euo pipefail
+
+usage() {
+  sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'
+}
+
+widths="1440,1100,900,400"
+out=""
+page=""
+for arg in "$@"; do
+  case "$arg" in
+    -h|--help) usage; exit 0 ;;
+  esac
+done
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --widths) widths="$2"; shift 2 ;;
+    --out) out="$2"; shift 2 ;;
+    -*) echo "Unknown option: $1" >&2; usage >&2; exit 2 ;;
+    *) page="$1"; shift ;;
+  esac
+done
+[ -n "$page" ] || { usage >&2; exit 2; }
+[ -f "$page" ] || { echo "No such file: $page" >&2; exit 2; }
+page="$(cd "$(dirname "$page")" && pwd)/$(basename "$page")"
+out="${out:-$(mktemp -d -t artifact-table-check.XXXXXX)}"
+mkdir -p "$out"
+
+# Playwright comes from its own folder, outside every repo, and drives the installed Google Chrome,
+# so no browser is downloaded.
+pw_dir="$HOME/.local/share/artifact-table-check"
+if [ ! -d "$pw_dir/node_modules/playwright-core" ]; then
+  echo "artifact-table-check: playwright-core isn't installed. Install it with:" >&2
+  echo "  npm install --prefix $pw_dir --save-exact --ignore-scripts playwright-core@1.65.1" >&2
+  exit 2
+fi
+export NODE_PATH="$pw_dir/node_modules"
+exec node - "$page" "$widths" "$out" <<'EOF'
+const {chromium} = require('playwright-core');
+const [page, widthList, out] = process.argv.slice(2);
+const widths = widthList.split(',').map(Number);
+(async () => {
+  const browser = await chromium.launch({channel: 'chrome'});
+  for (const width of widths) {
+    const context = await browser.newContext({viewport: {width, height: 900}});
+    const tab = await context.newPage();
+    await tab.goto('file://' + page);
+    await tab.waitForTimeout(300);
+    const result = await tab.evaluate(() => ({
+      page: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      tables: [...document.querySelectorAll('table')].map(table => {
+        const box = table.parentElement;
+        return Math.max(table.scrollWidth - box.clientWidth, 0);
+      })
+    }));
+    console.log(`${width}px: page overflow ${result.page}, table overflow [${result.tables.join(', ')}]`);
+    if (width === Math.max(...widths)) {
+      const tables = tab.locator('table');
+      for (let i = 0; i < await tables.count(); i++) {
+        await tables.nth(i).screenshot({path: `${out}/table-${i + 1}.png`});
+      }
+      console.log(`Screenshots of each table at ${width}px: ${out}`);
+    }
+    await context.close();
+  }
+  await browser.close();
+})();
+EOF
