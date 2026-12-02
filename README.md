@@ -12,16 +12,16 @@ Everything here is deliberately **free of employer, project, and machine specifi
 
 | Path | Loaded |
 |---|---|
-| `AGENTS.md` | by agents that look for that name; it points at `CLAUDE.md` |
-| `claude--voice.md` | always |
-| `claude--workflow-preferences.md` | always |
-| `claude--working-with-code.md` | on demand |
-| `claude--working-with-git.md` | on demand |
-| `claude--working-with-tmux.md` | on demand |
-| `claude--working-with-artifacts.md` | always, because a session building an artifact may not think to open it |
-| `scripts/cmux-snapshot.sh` | not loaded; run by hand, as `claude--working-with-tmux.md` describes |
-| `scripts/tmux-open-fork-pane` | by a `SessionStart` hook you add; its header has the hook. Opens a `/fork` session in a pane beside the one that ran it, in tmux or cmux. |
-| `skills/` | per Claude Code's skill discovery, once installed. See "Skills" below. |
+| [`AGENTS.md`](AGENTS.md) | by agents that look for that name; it points at `CLAUDE.md` |
+| [`claude--voice.md`](claude--voice.md) | always |
+| [`claude--workflow-preferences.md`](claude--workflow-preferences.md) | always |
+| [`claude--working-with-code.md`](claude--working-with-code.md) | on demand |
+| [`claude--working-with-git.md`](claude--working-with-git.md) | on demand |
+| [`claude--working-with-tmux.md`](claude--working-with-tmux.md) | on demand |
+| [`claude--working-with-artifacts.md`](claude--working-with-artifacts.md) | always, because a session building an artifact may not think to open it |
+| [`scripts/cmux-snapshot.sh`](scripts/cmux-snapshot.sh) | not loaded; run by hand, as `claude--working-with-tmux.md` describes |
+| [`scripts/tmux-open-fork-pane`](scripts/tmux-open-fork-pane) | by a `SessionStart` hook you add; its header has the hook. Opens a `/fork` session in a pane beside the one that ran it, in tmux or cmux. |
+| [`skills/`](skills) | per Claude Code's skill discovery, once installed. See "Skills" below. |
 
 ## Always-loaded vs on-demand
 
